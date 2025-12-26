@@ -29,10 +29,17 @@ def calculate_by_category(transactions):
 
 def load_transactions(filename):
     transactions = []
-    with open(filename, 'r') as file:
-        reader = csv.DictReader(file)
-        for row in reader:
-            transactions.append(row)
+    try:
+        with open(filename, 'r') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                transactions.append(row)
+    except FileNotFoundError:
+        print(f"Error the file '{filename}' was not found")
+        return
+    except Exception as e:
+        print(f"Unexpected error while reading file: {e}")
+        return[]
     return transactions
 
 
@@ -42,7 +49,8 @@ def calculate_total(transactions):
         total += float(t["amount"])
     return total
 
-transactions = load_transactions("sample_data.csv")
+filename = input("Enter the csv filename")
+transactions = load_transactions(filename)
 total = calculate_total(transactions)
 
 print(f"Total spending: ${total:.2f}")
