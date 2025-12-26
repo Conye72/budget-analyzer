@@ -36,7 +36,7 @@ def load_transactions(filename):
                 transactions.append(row)
     except FileNotFoundError:
         print(f"Error the file '{filename}' was not found")
-        return
+        return[]
     except Exception as e:
         print(f"Unexpected error while reading file: {e}")
         return[]
@@ -46,20 +46,12 @@ def load_transactions(filename):
 def calculate_total(transactions):
     total = 0
     for t in transactions:
-        total += float(t["amount"])
+        try:
+            total += float(t["amount"])
+        except ValueError:
+            print(f"Warning: Invalid ")
     return total
 
-filename = input("Enter the csv filename")
-transactions = load_transactions(filename)
-total = calculate_total(transactions)
-
-print(f"Total spending: ${total:.2f}")
-
-category_totals = calculate_by_category(transactions)
-
-print("\nSpending by Category")
-for category, amount in category_totals.items():
-    print(f"{category}: ${amount:.2f}")
 
 
 def main():
