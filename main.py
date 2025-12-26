@@ -12,8 +12,6 @@ def find_highest_category(category_totals):
     return highest_category, highest_amount
 
 
-
-
 def calculate_by_category(transactions):
     category_totals = {}
 
@@ -28,6 +26,7 @@ def calculate_by_category(transactions):
 
     return category_totals
 
+
 def load_transactions(filename):
     transactions = []
     with open(filename, 'r') as file:
@@ -35,6 +34,7 @@ def load_transactions(filename):
         for row in reader:
             transactions.append(row)
     return transactions
+
 
 def calculate_total(transactions):
     total = 0
@@ -52,3 +52,38 @@ category_totals = calculate_by_category(transactions)
 print("\nSpending by Category")
 for category, amount in category_totals.items():
     print(f"{category}: ${amount:.2f}")
+
+
+def main():
+    transactions = load_transactions("sample_data.csv")
+
+    while True:
+        print("\n--- Budget Analyzer ---")
+        print("1. View Total Spending")
+        print("2. View Spending By Category")
+        print("3. View Highest Category")
+        print("4. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            total = calculate_total(transactions)
+            print(f"\nTotal spending: ${total:.2f}")
+        elif choice == "2":
+            category_totals = calculate_by_category(transactions)
+            print("\nSpending by Category")
+            for category, amount in category_totals.items():
+                print(f"{category}: ${amount:.2f}")
+        elif choice == "3":
+            category_totals = calculate_by_category(transactions)
+            highest_category, highest_amount = find_highest_category(category_totals)
+            print(f"\nHighest Spending Category: {highest_category} (${highest_amount:.2f})")
+        elif choice == "4":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid Choice. Please Try Again")
+
+
+if __name__ == "__main__":
+    main()
