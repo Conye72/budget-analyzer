@@ -1,0 +1,22 @@
+# Bytecode and cache
+__pycache__/
+*.py[cod]
+
+# VS Code settings
+.vscode/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Environment files (if you use virtualenv later)
+env/
+venv/
+*.env
+
+# Logs and temp files
+*.log
+*.tmp
+
+# CSV data files (optional — only if you don’t want to track sample_data.csv)
+*.csv

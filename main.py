@@ -1,10 +1,24 @@
 import csv
 
+def find_highest_category(category_totals):
+    highest_category = None
+    highest_amount = 0
+
+    for category, total in category_totals.items():
+        if total > highest_amount:
+            highest_amount = total
+            highest_category = category
+    
+    return highest_category, highest_amount
+
+
+
+
 def calculate_by_category(transactions):
     category_totals = {}
 
     for t in transactions:
-        category = t[category]
+        category = t["category"]
         amount = float(t["amount"])
 
         if category not in category_totals:
@@ -32,3 +46,9 @@ transactions = load_transactions("sample_data.csv")
 total = calculate_total(transactions)
 
 print(f"Total spending: ${total:.2f}")
+
+category_totals = calculate_by_category(transactions)
+
+print("\nSpending by Category")
+for category, amount in category_totals.items():
+    print(f"{category}: ${amount:.2f}")
