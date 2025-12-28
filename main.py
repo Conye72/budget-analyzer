@@ -1,5 +1,15 @@
 import csv
 
+def display_sorted_categories(category_totals):
+    if not category_totals:
+        print("No category data available.")
+        return
+    
+    sorted_items = sorted(category_totals.items(), key=lambda x: x[1], reverse=True)
+    print("\n--- Spending by Category (Sorted) ---")
+    for category, amount in sorted_items:
+        print(f"{category}: ${amount:.2f}")
+
 #Searches for the highest category in which money is spent
 def find_highest_category(category_totals):
     highest_category = None
@@ -50,7 +60,7 @@ def calculate_total(transactions):
         try:
             total += float(t["amount"])
         except ValueError:
-            print(f"Warning: Invalid ")
+            print(f"Warning: Invalid amount '{t['amount']}' - skipping.")
     return total
 
 #Anomaly detector function
@@ -92,7 +102,8 @@ def main():
         print("2. View Spending By Category")
         print("3. View Highest Category")
         print("4. Detect Unusual Spending")
-        print("5. Exit")
+        print("5. View Sorted Category Data")
+        print("6. Exit")
 
         choice = input("Enter your choice: ")
 
@@ -116,10 +127,14 @@ def main():
                 print("No anomalies detected")
             else:
                 print("UNUSUAL SPENDING DETECTED")
-                for catergory, amount in anomalies.items():
+                for category, amount in anomalies.items():
          
                     print(f"{category}: ${amount:.2f}")
         elif choice == "5":
+            category_totals = calculate_by_category(transactions)
+            display_sorted_categories(category_totals)
+        
+        elif choice == "6":
             print("Goodbye!")
             break
 
