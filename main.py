@@ -1,4 +1,50 @@
 import csv
+import os
+
+def add_transaction(filename, transactions):
+    print("\n--- Add New Transaction ---")
+
+    date = input("Enter a Date MM/DD/YYYY: ").strip()
+    category = input("Enter Category: ").strip()
+    amount = input("Enter Amount: ").strip()
+    description = input("Enter Description (optional): ").strip()
+
+    # Validate amount
+    try:
+        float(amount)
+    except ValueError:
+        print("Invalid amount. Transaction not added.")
+        return
+
+    # Build new transaction dictionary
+    new_transaction = {
+        "date": date,
+        "category": category,
+        "amount": amount,
+        "description": description
+    }
+
+    # Check if file is empty
+    file_empty = not os.path.exists(filename) or os.path.getsize(filename) == 0
+
+    # Append to CSV file
+    try:
+        fieldnames = ["date", "category", "amount", "description"]
+        with open(filename, 'a', newline='') as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+            if file_empty:
+                writer.writeheader()
+
+            writer.writerow(new_transaction)
+    except Exception as e:
+        print(f"Error writing to file: {e}")
+        return
+
+    # Update in-memory list
+    transactions.append(new_transaction)
+
+    print("Transaction Saved Successfully!")
 
 def display_sorted_categories(category_totals):
     if not category_totals:
@@ -103,7 +149,8 @@ def main():
         print("3. View Highest Category")
         print("4. Detect Unusual Spending")
         print("5. View Sorted Category Data")
-        print("6. Exit")
+        print("6. Add Transaction to file")
+        print("7. Exit")
 
         choice = input("Enter your choice: ")
 
@@ -133,11 +180,11 @@ def main():
         elif choice == "5":
             category_totals = calculate_by_category(transactions)
             display_sorted_categories(category_totals)
-        
         elif choice == "6":
+            add_transaction(filename, transactions)
+        elif choice == "7":
             print("Goodbye!")
             break
-
         else:
             print("\nInvalid Choice. Please Try Again")
 
