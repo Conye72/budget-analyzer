@@ -11,6 +11,7 @@ def add_transaction(filename, transactions):
 
     # Validate amount
     try:
+        amount = amount.replace('$', '') # Remove $ if user included it
         float(amount)
     except ValueError:
         print("Invalid amount. Transaction not added.")
