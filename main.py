@@ -1,6 +1,14 @@
 import csv
 import os
 import tkinter as tk
+from tkinter import messagebox
+
+def show_total(transactions):
+    total = calculate_total(transactions)
+    messagebox.showinfo("Total Spending", f"Total Spending: ${total:.2f}")
+
+
+
 
 def start_gui(filename, transactions):
     root = tk.Tk()
@@ -10,7 +18,12 @@ def start_gui(filename, transactions):
     label = tk.Label(root, text="Budget Analyzer GUI", font=("Arial", 16))
     label.pack(pady=20)
 
+    btn_total = tk.Button(root, text="View Total Spending",
+                          command = lambda: show_total(transactions))
+    btn_total.pack(pady=20)
+    
     root.mainloop()
+
 
 
 
