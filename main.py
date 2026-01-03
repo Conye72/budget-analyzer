@@ -3,31 +3,6 @@ import os
 import tkinter as tk
 from tkinter import messagebox
 
-def show_total(transactions):
-    total = calculate_total(transactions)
-    messagebox.showinfo("Total Spending", f"Total Spending: ${total:.2f}")
-
-
-
-
-def start_gui(filename, transactions):
-    root = tk.Tk()
-    root.title("Budget Analyzer")
-    root.geometry("600x400")
-
-    label = tk.Label(root, text="Budget Analyzer GUI", font=("Arial", 16))
-    label.pack(pady=20)
-
-    btn_total = tk.Button(root, text="View Total Spending",
-                          command = lambda: show_total(transactions))
-    btn_total.pack(pady=20)
-    
-    root.mainloop()
-
-
-
-
-
 
 def edit_transaction(filename, transactions):
     print("\n--- Edit Transaction ---")
@@ -257,6 +232,176 @@ def detect_anomalies(category_totals, threshold = 1.5):
             anomalies[category] = amount
         
     return anomalies
+
+# GUI Functions
+
+def show_total(transactions):
+    total = calculate_total(transactions)
+    messagebox.showinfo("Total Spending", f"Total Spending: ${total:.2f}")
+
+def delete_selected(filename, transactions, listbox):
+    #Get selected index
+
+    selection = listbox.curselection()
+    if not selection:
+        messagebox.showwarning("No Selection", "Please select a transaction to delete.")
+        return
+
+    index = selection[0]
+
+    #Confirm Deletion
+
+    confirm = messagebox.askyesno("Confirm Delete", "Are you sure you want to delete this transaction?")
+    if not confirm:
+        return
+    
+    #Remove from in-memory list
+
+    removed = transactions.pop(index)
+
+    #Rewrite CSV file
+
+    fieldnames = ["date", "category", "amount", "description"]
+    try:
+        with open(filename, 'w', newline='') as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(transactions)
+    except Exception as e:
+        messagebox.showerror("Error", f"Error updating file: {e}")
+        return
+    #Remove from listbox
+
+    listbox.delete(index)
+    messagebox.showinfo("Deleted", f"Deleted: {removed['category']} - ${removed['amount']}")
+
+def edit_selected(filename, transactions, listbox):
+    selection = listbox.curselection()
+    if not selection:
+        messagebox.showwarning("No Selection", "Please select a transaction to edit.")
+        return
+    
+    index = selection[0]
+    t = transactions[index]
+
+    # Create popup window
+
+    edit_win = tk.Toplevel()
+    edit_win.title("Edit Transaction")
+    edit_win.geometry("350x250")
+
+    #Lables and Entry fields
+
+    tk.Label(edit_win, text="Date:").pack()
+    entry_date = tk.Entry(edit_win)
+    entry_date.pack()
+    entry_date.insert(0, t["date"])
+
+    tk.Label(edit_win, text="Category:").pack()
+    entry_category = tk.Entry(edit_win)
+    entry_date.pack()
+    entry_category.insert(0, t["category"])
+
+    tk.Label(edit_win, text="Amount:").pack()
+    entry_amount = tk.Entry(edit_win)
+    entry_amount.pack()
+    entry_amount.insert(0, t["amount"])
+
+    tk.Label(edit_win, text="Description:").pack()
+    entry_description = tk.Entry(edit_win)
+    entry_description.pack()
+    entry_description.insert(0, t["descriptiom"])
+
+    #Save button inside popup
+
+    def save_changes():
+        new_date = entry_date.get().strip()
+        new_category = entry_category.get().strip()
+        new_amount = entry_amount.get().strip()
+        new_description = entry_description.get().strip()
+
+        #Validate amount
+
+        try:
+            float(new_amount.replace("$", "").strip())
+        except ValueError:
+            messagebox.showerror("Invalid Amount", "Please enter a valid number")
+            return
+
+        #Update in-memory list
+
+        t.update({
+            "date": new_date,
+            "category": new_category,
+            "amount": new_amount,
+            "description": new_description
+        })
+
+        #Rewrite CSV
+
+        fieldnames = ["date", "category", "amount", "description"]
+        try:
+            with open(filename, 'w', newline='') as file:
+                writer = csv.DictWriter(file, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(transactions)
+        except Exception as e:
+            messagebox.showerror("Error", f"Error updating file: {e}")
+            return
+
+        #Refresh Listbox
+
+        listbox.delete(0, tk.END)
+        for tx in transactions:
+            line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
+            listbox.insert(tk.END, line)
+
+        messagebox.showinfo("Success", "Transaction updated successfully!")
+        edit_win.destroy()
+
+    tk.Button(edit_win, "Save Changes", command=save_changes).pack(pady=10)
+
+def start_gui(filename, transactions):
+    root = tk.Tk()
+    root.title("Budget Analyzer")
+    root.geometry("600x400")
+
+    label = tk.Label(root, text="Budget Analyzer GUI", font=("Arial", 16))
+    label.pack(pady=20)
+
+#Frame to hold the list box
+    frame = tk.Frame(root)
+    frame.pack(fill = "both", expand=True, padx=10, pady = 10)
+
+#Scroll Bar
+    scrollbar = tk.Scrollbar(frame)
+    scrollbar.pack(side="right", fill="y")
+
+#Listbox
+    listbox = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("Arial", 12))
+    listbox.pack(fill="both", expand=True)
+
+#Populating the listbox with transactions
+    for t in transactions:
+        line = f"{t['date']} | {t['category']} | ${t['amount']} | {t['description']}"
+        listbox.insert(tk.END, line)
+
+#Buttons
+
+    btn_total = tk.Button(root, text="View Total Spending",
+                          command = lambda: show_total(transactions))
+    btn_total.pack(pady=20)
+
+    btn_delete = tk.Button(root, text="Delete Selected Transaction",
+                           command=lambda: delete_selected(filename, transactions, listbox))
+    btn_delete.pack(pady=10)
+
+    btn_edit = tk.Button(root, text="Edit Selected Transaction",
+                         command=lambda: edit_selected(filename, transactions, listbox))
+
+    btn_edit.pack(pady=10) 
+    root.mainloop()
+
 
 
 #Main Function and Code Menu
