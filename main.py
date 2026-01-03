@@ -1,5 +1,20 @@
 import csv
 import os
+import tkinter as tk
+
+def start_gui(filename, transactions):
+    root = tk.Tk()
+    root.title("Budget Analyzer")
+    root.geometry("600x400")
+
+    label = tk.Label(root, text="Budget Analyzer GUI", font=("Arial", 16))
+    label.pack(pady=20)
+
+    root.mainloop()
+
+
+
+
 
 def edit_transaction(filename, transactions):
     print("\n--- Edit Transaction ---")
@@ -69,6 +84,7 @@ def delete_transaction(filename, transactions):
     print("\n--- Delete Transaction ---")
     if not transactions:
         print("No transactions to delete")
+        return
     
     #Display Transactions with Index Numbers
 
@@ -290,4 +306,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    filename = "sample_data.csv"
+    transactions = load_transactions(filename)
+    start_gui(filename, transactions)
