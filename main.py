@@ -1,6 +1,105 @@
 import csv
 import os
 
+def edit_transaction(filename, transactions):
+    print("\n--- Edit Transaction ---")
+
+    if not transactions:
+        print("No transactions to edit.")
+        return
+    
+    # Display transactions with index numbers
+
+    for i, t in enumerate(transactions):
+        print(f"{i+1}. {t['date']} | {t['category']} | {t['amount']} | {t['description']}")
+
+    try:
+        choice = int(input("\nEnter the number of the transaction: "))
+        if choice < 1 or choice > len(transactions):
+            print("Invalid selection")
+            return
+    except ValueError:
+        print("Invalid input.")
+        return
+    
+    # Get the selected transaction
+
+    t = transactions[choice - 1]
+
+    print("\nPress Enter to keep the current value. \n")
+
+    # Prompt for new values (Enter keeps old)
+
+    new_date = input(f"Date ({t['date']}): ").strip() or t['date']
+    new_category = input(f"Category ({t['category']})").strip() or t['category']
+    new_amount = input(f"Amount ({t['amount']}): ").strip() or t['amount']
+    new_description = input(f"Description ({t['description']}): ").strip() or t['description']
+
+    #Validate amount
+
+    try:
+        float(new_amount.replace('$', '').strip())
+    except ValueError:
+        print("Invalid amount. Edit canceled. ")
+        return
+    
+    # Update the transaction
+
+    t.update({
+        "date": new_date,
+        "category": new_category,
+        "amount": new_amount,
+        "description": new_description
+     })
+
+    #Rewrite CSV file
+    fieldnames = ["date", "category", "amount", "description"]
+    try:
+        with open(filename, 'w', newline='') as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(transactions)
+    except Exception as e:
+        print(f"Error updating file: {e}")
+        return
+    
+    print("Transaction updated successfully!")
+
+def delete_transaction(filename, transactions):
+    print("\n--- Delete Transaction ---")
+    if not transactions:
+        print("No transactions to delete")
+    
+    #Display Transactions with Index Numbers
+
+    for i, t in enumerate(transactions):
+        print(f"{i+1}. {t['date']} | {t['category']} | {t['amount']} | {t['description']}")
+    
+    try:
+        choice = int(input("\nEnter the number of the transaction to delete:"))
+        if choice < 1 or choice > len(transactions):
+            print("Invalid Selection")
+            return
+    except ValueError:
+        print("Invalid Input")
+        return
+    
+    #Remove From List
+    removed = transactions.pop(choice - 1)
+
+    #Rewriting CSV File
+    fieldnames = ["date", "category", "amount", "description"]
+    try:
+        with open(filename, 'w', newline='') as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(transactions)
+    except Exception as e:
+        print(f"Error updating file: {e}")
+        return
+    print(f"Deleted Transaction: {removed['category']} - ${removed['amount']}")
+    
+
 def add_transaction(filename, transactions):
     print("\n--- Add New Transaction ---")
 
