@@ -299,7 +299,7 @@ def edit_selected(filename, transactions, listbox):
 
     tk.Label(edit_win, text="Category:").pack()
     entry_category = tk.Entry(edit_win)
-    entry_date.pack()
+    entry_category.pack()
     entry_category.insert(0, t["category"])
 
     tk.Label(edit_win, text="Amount:").pack()
@@ -310,7 +310,7 @@ def edit_selected(filename, transactions, listbox):
     tk.Label(edit_win, text="Description:").pack()
     entry_description = tk.Entry(edit_win)
     entry_description.pack()
-    entry_description.insert(0, t["descriptiom"])
+    entry_description.insert(0, t["description"])
 
     #Save button inside popup
 
@@ -359,12 +359,12 @@ def edit_selected(filename, transactions, listbox):
         messagebox.showinfo("Success", "Transaction updated successfully!")
         edit_win.destroy()
 
-    tk.Button(edit_win, "Save Changes", command=save_changes).pack(pady=10)
+    tk.Button(edit_win, text="Save Changes", command=save_changes).pack(pady=10)
 
 def start_gui(filename, transactions):
     root = tk.Tk()
     root.title("Budget Analyzer")
-    root.geometry("600x400")
+    root.geometry("600x500")
 
     label = tk.Label(root, text="Budget Analyzer GUI", font=("Arial", 16))
     label.pack(pady=20)
@@ -398,7 +398,6 @@ def start_gui(filename, transactions):
 
     btn_edit = tk.Button(root, text="Edit Selected Transaction",
                          command=lambda: edit_selected(filename, transactions, listbox))
-
     btn_edit.pack(pady=10) 
     root.mainloop()
 
