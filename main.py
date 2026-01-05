@@ -1,9 +1,11 @@
 import csv
 import os
+import sys
 import tkinter as tk
 from tkinter import messagebox
+from tkinter import filedialog
 
-
+#################################################
 def edit_transaction(filename, transactions):
     print("\n--- Edit Transaction ---")
 
@@ -232,6 +234,7 @@ def detect_anomalies(category_totals, threshold = 1.5):
             anomalies[category] = amount
         
     return anomalies
+########################################################
 
 # GUI Functions
 
@@ -239,7 +242,7 @@ def show_total(transactions):
     total = calculate_total(transactions)
     messagebox.showinfo("Total Spending", f"Total Spending: ${total:.2f}")
 
-def delete_selected(filename, transactions, listbox):
+def delete_selected(filename, transactions, listbox, category_dropdown, category_var, search_var):
     #Get selected index
 
     selection = listbox.curselection()
@@ -275,7 +278,13 @@ def delete_selected(filename, transactions, listbox):
     listbox.delete(index)
     messagebox.showinfo("Deleted", f"Deleted: {removed['category']} - ${removed['amount']}")
 
-def add_transaction_gui(filename, transactions, listbox):
+    #Refresh Categories
+
+    refresh_category_dropdown(category_dropdown, category_var, transactions)
+
+    filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
+
+def add_transaction_gui(filename, transactions, listbox, category_dropdown, category_var, search_var):
         add_win = tk.Toplevel()
         add_win.title("Add Transaction")
         add_win.geometry("350x250")
@@ -345,11 +354,17 @@ def add_transaction_gui(filename, transactions, listbox):
 
             messagebox.showinfo("Success", "Transaction added successfully!")
             add_win.destroy()
+        
+            #Refresh Categories
+
+            refresh_category_dropdown(category_dropdown, category_var, transactions)
+
+            filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
 
         tk.Button(add_win, text="Add Transaction", command=save_new).pack(pady=10)
     
 
-def edit_selected(filename, transactions, listbox):
+def edit_selected(filename, transactions, listbox, category_dropdown, category_var, search_var):
     selection = listbox.curselection()
     if not selection:
         messagebox.showwarning("No Selection", "Please select a transaction to edit.")
@@ -433,6 +448,12 @@ def edit_selected(filename, transactions, listbox):
         messagebox.showinfo("Success", "Transaction updated successfully!")
         edit_win.destroy()
 
+        #Refresh Categories
+
+        refresh_category_dropdown(category_dropdown, category_var, transactions)
+
+        filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
+
     tk.Button(edit_win, text="Save Changes", command=save_changes).pack(pady=10)
 
 def view_spending_by_category(transactions):
@@ -462,53 +483,118 @@ def view_spending_by_category(transactions):
         line = f"{category}: ${total:.2f}"
         tk.Label(win, text=line, font=("Arial", 12)).pack(anchor="w", padx=20)
 
-def filter_transactions(search_text, transactions, listbox):
+def get_unique_categories(transactions):
+    categories = set()
+    for tx in transactions:
+        categories.add(tx["category"])
+    return sorted(categories)
+
+def refresh_category_dropdown(category_dropdown, category_var, transactions):
+    #Get updated categories
+
+    new_categories = ["All Categories"] + get_unique_categories(transactions)
+
+    #Clear the old menu
+
+    menu = category_dropdown["menu"]
+    menu.delete(0, "end")
+
+    # Rebuile the menu with updated categories
+
+    for cat in new_categories:
+        menu.add_command(
+            label=cat,
+            command=lambda value=cat: category_var.set(value)
+        )
+
+def filter_transactions(search_text, selected_category, transactions, listbox):
     listbox.delete(0, tk.END)
 
     search_text = search_text.lower()
 
     for tx in transactions:
         line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
+        
+        #Category Filter
+        if selected_category != "All Categories" and tx["cateogry"] != selected_category:
+            continue
 
+        #Search Fileter
         if search_text in line.lower():
             listbox.insert(tk.END, line)
+
+def choose_file():
+    file_path = filedialog.askopenfilename(
+        title="Select a CSV file",
+        filetypes=[("CSV Files", "*.csv")]
+    )
+    return file_path
+
+def create_new_file():
+    file_path = filedialog.asksaveasfilename(
+        title="Create a new CSV file",
+        defaultextension=".csv",
+        filetypes=[("CSV Files", "*.csv")]
+    )
+
+    if not file_path:
+        return None
+    
+    # Create an empty CSV with header
+
+    with open(file_path, 'w', newline='')as file:
+        writer = csv.DictWriter(file, fieldnames=["date", "category", "amount", "description"])
+        writer.writeheader()
+    return file_path
 
 def start_gui(filename, transactions):
     root = tk.Tk()
     root.title("Budget Analyzer")
     root.geometry("600x500")
 
+    # --- Title ---
     label = tk.Label(root, text="Budget Analyzer GUI", font=("Arial", 16))
     label.pack(pady=20)
 
-#Frame to hold the list box
-    frame = tk.Frame(root)
-    frame.pack(fill = "both", expand=True, padx=10, pady = 10)
+    # --- Filters (Category + Search) ---
+    category_var = tk.StringVar()
+    category_var.set("All Categories")
 
-#Scroll Bar
+    categories = ["All Categories"] + get_unique_categories(transactions)
+
+    category_dropdown = tk.OptionMenu(root, category_var, *categories)
+    category_dropdown.pack(pady=5, padx=10)
+
+    search_var = tk.StringVar()
+    search_entry = tk.Entry(root, textvariable=search_var, font=("Arial", 12))
+    search_entry.pack(pady=5, padx=10, fill="x")
+    search_entry.insert(0, "Search...")
+
+    # --- Frame for Listbox + Scrollbar ---
+    frame = tk.Frame(root)
+    frame.pack(fill="both", expand=True, padx=10, pady=10)
+
     scrollbar = tk.Scrollbar(frame)
     scrollbar.pack(side="right", fill="y")
 
-#Search Bar
-
-    search_var = tk.StringVar()
-
-    search_entry = tk.Entry(root, textvariable=search_var, font=("Arial", 12))
-    search_entry.pack(pady=5, padx=10, fill="x")
-    search_entry.insert(0, "Search...") #Placeholder
-
-    search_var.trace("w", lambda *args: filter_transactions(search_var.get(), transactions, listbox))
-
-#Listbox
     listbox = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("Arial", 12))
     listbox.pack(fill="both", expand=True)
 
-#Populating the listbox with transactions
+    scrollbar.config(command=listbox.yview)
+
+    # Populate listbox
     for t in transactions:
         line = f"{t['date']} | {t['category']} | ${t['amount']} | {t['description']}"
         listbox.insert(tk.END, line)
 
-#Buttons
+    # --- Traces (AFTER widgets exist) ---
+    search_var.trace("w", lambda *args:
+        filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
+
+    category_var.trace("w", lambda *args:
+        filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
+
+    # --- Buttons ---
     frame_buttons = tk.Frame(root)
     frame_buttons.pack(pady=10)
 
@@ -517,20 +603,21 @@ def start_gui(filename, transactions):
     btn_total.grid(row=0, column=0, padx=5)
 
     btn_delete = tk.Button(frame_buttons, text="Delete Selected Transaction",
-                           command=lambda: delete_selected(filename, transactions, listbox))
+                           command=lambda: delete_selected(filename, transactions, listbox, category_dropdown, category_var, search_var))
     btn_delete.grid(row=0, column=1, padx=5)
 
     btn_edit = tk.Button(frame_buttons, text="Edit Selected Transaction",
-                         command=lambda: edit_selected(filename, transactions, listbox))
-    btn_edit.grid(row=0, column=2, padx=5) 
+                         command=lambda: edit_selected(filename, transactions, listbox, category_dropdown, category_var, search_var))
+    btn_edit.grid(row=0, column=2, padx=5)
 
     btn_add = tk.Button(frame_buttons, text="Add New Transaction",
-                        command=lambda: add_transaction_gui(filename, transactions, listbox))
-    btn_add.grid(row=1, column=0,padx=5)
+                        command=lambda: add_transaction_gui(filename, transactions, listbox, category_dropdown, category_var, search_var))
+    btn_add.grid(row=1, column=0, padx=5)
 
     btn_category = tk.Button(frame_buttons, text="View Spending by Category",
                              command=lambda: view_spending_by_category(transactions))
     btn_category.grid(row=1, column=1, padx=5)
+
     root.mainloop()
 
 
@@ -595,6 +682,20 @@ def main():
 
 
 if __name__ == "__main__":
-    filename = "sample_data.csv"
+    filename = choose_file()
+    
+    if not filename:
+        #User Canceled - offer to create a new file
+
+        filename = create_new_file()
+    
+    if not filename:
+        # User canceled both dialogs
+        messagebox.showwarning("No File Selected", "Not file selected, exiting program.")
+        sys.exit()
+    
+    #Load transactions from the chosen file
+
     transactions = load_transactions(filename)
+
     start_gui(filename, transactions)
