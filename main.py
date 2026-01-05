@@ -461,22 +461,24 @@ def start_gui(filename, transactions):
         listbox.insert(tk.END, line)
 
 #Buttons
+    frame_buttons = tk.Frame(root)
+    frame_buttons.pack(pady=10)
 
-    btn_total = tk.Button(root, text="View Total Spending",
-                          command = lambda: show_total(transactions))
-    btn_total.pack(pady=20)
+    btn_total = tk.Button(frame_buttons, text="View Total Spending",
+                          command=lambda: show_total(transactions))
+    btn_total.grid(row=0, column=0, padx=5)
 
-    btn_delete = tk.Button(root, text="Delete Selected Transaction",
+    btn_delete = tk.Button(frame_buttons, text="Delete Selected Transaction",
                            command=lambda: delete_selected(filename, transactions, listbox))
-    btn_delete.pack(pady=10)
+    btn_delete.grid(row=0, column=1, padx=5)
 
-    btn_edit = tk.Button(root, text="Edit Selected Transaction",
+    btn_edit = tk.Button(frame_buttons, text="Edit Selected Transaction",
                          command=lambda: edit_selected(filename, transactions, listbox))
-    btn_edit.pack(pady=10) 
+    btn_edit.grid(row=0, column=2, padx=5) 
 
-    btn_add = tk.Button(root, text="Add New Transaction",
+    btn_add = tk.Button(frame_buttons, text="Add New Transaction",
                         command=lambda: add_transaction_gui(filename, transactions, listbox))
-    btn_add.pack(pady=10)
+    btn_add.grid(row=1, column=0,padx=5)
     root.mainloop()
 
 
