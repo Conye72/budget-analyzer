@@ -462,7 +462,7 @@ def view_spending_by_category(transactions):
         line = f"{category}: ${total:.2f}"
         tk.Label(win, text=line, font=("Arial", 12)).pack(anchor="w", padx=20)
 
-def filter_transactions(serach_text, transasctions, listbox):
+def filter_transactions(search_text, transactions, listbox):
     listbox.delete(0, tk.END)
 
     search_text = search_text.lower()
@@ -498,7 +498,7 @@ def start_gui(filename, transactions):
     search_entry.insert(0, "Search...") #Placeholder
 
     search_var.trace("w", lambda *args: filter_transactions(search_var.get(), transactions, listbox))
-    
+
 #Listbox
     listbox = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("Arial", 12))
     listbox.pack(fill="both", expand=True)
