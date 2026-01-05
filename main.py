@@ -435,6 +435,33 @@ def edit_selected(filename, transactions, listbox):
 
     tk.Button(edit_win, text="Save Changes", command=save_changes).pack(pady=10)
 
+def view_spending_by_category(transactions):
+    #Calculate totals
+
+    category_totals = {}
+
+    for tx in transactions:
+        category = tx["category"]
+        amount = float(tx["amount"].replace("$", "").strip())
+
+        if category not in category_totals:
+            category_totals[category] = 0.0
+        
+        category_totals[category] += amount
+    #Creates popup window
+
+    win = tk.Toplevel()
+    win.title("Spending by Category")
+    win.geometry("300x300")
+
+    tk.Label(win, text="Spending by Category", font=("Arial", 14)).pack(pady=10)
+
+    #Display Totals
+
+    for category, total in category_totals.items():
+        line = f"{category}: ${total:.2f}"
+        tk.Label(win, text=line, font=("Arial", 12)).pack(anchor="w", padx=20)
+
 def start_gui(filename, transactions):
     root = tk.Tk()
     root.title("Budget Analyzer")
@@ -479,6 +506,10 @@ def start_gui(filename, transactions):
     btn_add = tk.Button(frame_buttons, text="Add New Transaction",
                         command=lambda: add_transaction_gui(filename, transactions, listbox))
     btn_add.grid(row=1, column=0,padx=5)
+
+    btn_category = tk.Button(frame_buttons, text="View Spending by Category",
+                             command=lambda: view_spending_by_category(transactions))
+    btn_category.grid(row=1, column=1, padx=5)
     root.mainloop()
 
 
