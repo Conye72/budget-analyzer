@@ -462,6 +462,17 @@ def view_spending_by_category(transactions):
         line = f"{category}: ${total:.2f}"
         tk.Label(win, text=line, font=("Arial", 12)).pack(anchor="w", padx=20)
 
+def filter_transactions(serach_text, transasctions, listbox):
+    listbox.delete(0, tk.END)
+
+    search_text = search_text.lower()
+
+    for tx in transactions:
+        line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
+
+        if search_text in line.lower():
+            listbox.insert(tk.END, line)
+
 def start_gui(filename, transactions):
     root = tk.Tk()
     root.title("Budget Analyzer")
@@ -478,6 +489,16 @@ def start_gui(filename, transactions):
     scrollbar = tk.Scrollbar(frame)
     scrollbar.pack(side="right", fill="y")
 
+#Search Bar
+
+    search_var = tk.StringVar()
+
+    search_entry = tk.Entry(root, textvariable=search_var, font=("Arial", 12))
+    search_entry.pack(pady=5, padx=10, fill="x")
+    search_entry.insert(0, "Search...") #Placeholder
+
+    search_var.trace("w", lambda *args: filter_transactions(search_var.get(), transactions, listbox))
+    
 #Listbox
     listbox = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("Arial", 12))
     listbox.pack(fill="both", expand=True)
