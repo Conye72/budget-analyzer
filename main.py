@@ -509,20 +509,22 @@ def refresh_category_dropdown(category_dropdown, category_var, transactions):
 
 def filter_transactions(search_text, selected_category, transactions, listbox):
     listbox.delete(0, tk.END)
-
-    search_text = search_text.lower()
+    search_text = search_text.lower().strip()
 
     for tx in transactions:
         line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
-        
-        #Category Filter
-        if selected_category != "All Categories" and tx["cateogry"] != selected_category:
+        line_lower = line.lower()
+
+        # Category Filter
+        if selected_category != "All Categories" and tx["category"] != selected_category:
             continue
 
-        #Search Fileter
-        if search_text in line.lower():
-            listbox.insert(tk.END, line)
+        # Search Filter
+        if search_text and search_text != "search..." and search_text not in line_lower:
+            continue
 
+        listbox.insert(tk.END, line)
+        
 def choose_file():
     file_path = filedialog.askopenfilename(
         title="Select a CSV file",
@@ -588,10 +590,10 @@ def start_gui(filename, transactions):
         listbox.insert(tk.END, line)
 
     # --- Traces (AFTER widgets exist) ---
-    search_var.trace("w", lambda *args:
+    search_var.trace_add("write", lambda *args:
         filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
 
-    category_var.trace("w", lambda *args:
+    category_var.trace_add("write", lambda *args:
         filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
 
     # --- Buttons ---
