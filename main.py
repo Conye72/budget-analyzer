@@ -275,6 +275,80 @@ def delete_selected(filename, transactions, listbox):
     listbox.delete(index)
     messagebox.showinfo("Deleted", f"Deleted: {removed['category']} - ${removed['amount']}")
 
+def add_transaction_gui(filename, transactions, listbox):
+        add_win = tk.Toplevel()
+        add_win.title("Add Transaction")
+        add_win.geometry("350x250")
+
+        # Labels + Entry fields
+
+        tk.Label(add_win, text="Date (YYYY-MM-DD)").pack()
+        entry_date = tk.Entry(add_win)
+        entry_date.pack()
+
+        tk.Label(add_win, text="Category:").pack()
+        entry_category = tk.Entry(add_win)
+        entry_category.pack()
+
+        tk.Label(add_win, text="Amount:").pack()
+        entry_amount = tk.Entry(add_win)
+        entry_amount.pack()
+
+        tk.Label(add_win, text="Description:").pack()
+        entry_description = tk.Entry(add_win)
+        entry_description.pack()
+
+        def save_new():
+            date = entry_date.get().strip()
+            category = entry_category.get().strip()
+            amount = entry_amount.get().strip()
+            description = entry_description.get().strip()
+
+            # Validate amount
+            try:
+                float(amount.replace("$", "").strip())
+            except ValueError:
+                messagebox.showerror("Invalid Amount", "Please enter a valid number.")
+                return
+            
+            #Create new transaction dict
+
+            new_tx = {
+                "date": date,
+                "category": category,
+                "amount": amount,
+                "description": description
+                }
+
+            #Add to in-memory list
+
+            transactions.append(new_tx)
+
+            #Rewrite CSV
+
+            fieldnames = ["date", "category", "amount", "description"]
+            try:
+                with  open(filename, 'w', newline='') as file:
+                    writer = csv.DictWriter(file, fieldnames=fieldnames)
+                    writer.writeheader()
+                    writer.writerows(transactions)
+            except Exception as e:
+                messagebox.showerror("Error", f"Error updating file: {e}")
+                return
+        
+            #Refresh Listbox
+
+            listbox.delete(0, tk.END)
+            for tx in transactions:
+                line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
+                listbox.insert(tk.END, line)
+
+            messagebox.showinfo("Success", "Transaction added successfully!")
+            add_win.destroy()
+
+        tk.Button(add_win, text="Add Transaction", command=save_new).pack(pady=10)
+    
+
 def edit_selected(filename, transactions, listbox):
     selection = listbox.curselection()
     if not selection:
@@ -399,6 +473,10 @@ def start_gui(filename, transactions):
     btn_edit = tk.Button(root, text="Edit Selected Transaction",
                          command=lambda: edit_selected(filename, transactions, listbox))
     btn_edit.pack(pady=10) 
+
+    btn_add = tk.Button(root, text="Add New Transaction",
+                        command=lambda: add_transaction_gui(filename, transactions, listbox))
+    btn_add.pack(pady=10)
     root.mainloop()
 
 
