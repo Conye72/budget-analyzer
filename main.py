@@ -4,6 +4,7 @@ import sys
 import tkinter as tk
 from tkinter import messagebox
 from tkinter import filedialog
+from tkinter import ttk
 
 #################################################
 def edit_transaction(filename, transactions):
@@ -285,83 +286,81 @@ def delete_selected(filename, transactions, listbox, category_dropdown, category
     filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
 
 def add_transaction_gui(filename, transactions, listbox, category_dropdown, category_var, search_var):
-        add_win = tk.Toplevel()
-        add_win.title("Add Transaction")
-        add_win.geometry("350x250")
+    add_win = tk.Toplevel()
+    add_win.title("Add Transaction")
+    add_win.geometry("350x300")
 
-        # Labels + Entry fields
+    ttk.Label(add_win, text="Add New Transaction", font=("Segoe UI", 14, "bold")).pack(pady=10)
 
-        tk.Label(add_win, text="Date (YYYY-MM-DD)").pack()
-        entry_date = tk.Entry(add_win)
-        entry_date.pack()
+    ttk.Label(add_win, text="Date (YYYY-MM-DD)").pack()
+    entry_date = ttk.Entry(add_win)
+    entry_date.pack(pady=5)
 
-        tk.Label(add_win, text="Category:").pack()
-        entry_category = tk.Entry(add_win)
-        entry_category.pack()
+    ttk.Label(add_win, text="Category:").pack()
+    entry_category = ttk.Entry(add_win)
+    entry_category.pack(pady=5)
 
-        tk.Label(add_win, text="Amount:").pack()
-        entry_amount = tk.Entry(add_win)
-        entry_amount.pack()
+    ttk.Label(add_win, text="Amount:").pack()
+    entry_amount = ttk.Entry(add_win)
+    entry_amount.pack(pady=5)
 
-        tk.Label(add_win, text="Description:").pack()
-        entry_description = tk.Entry(add_win)
-        entry_description.pack()
-
-        def save_new():
-            date = entry_date.get().strip()
-            category = entry_category.get().strip()
-            amount = entry_amount.get().strip()
-            description = entry_description.get().strip()
+    ttk.Label(add_win, text="Description:").pack()
+    entry_description = ttk.Entry(add_win)
+    entry_description.pack(pady=5)
+    def save_new():
+        date = entry_date.get().strip()
+        category = entry_category.get().strip()
+        amount = entry_amount.get().strip()
+        description = entry_description.get().strip()
 
             # Validate amount
-            try:
-                float(amount.replace("$", "").strip())
-            except ValueError:
-                messagebox.showerror("Invalid Amount", "Please enter a valid number.")
-                return
+        try:
+            float(amount.replace("$", "").strip())
+        except ValueError:
+            messagebox.showerror("Invalid Amount", "Please enter a valid number.")
+            return
             
-            #Create new transaction dict
-
-            new_tx = {
-                "date": date,
-                "category": category,
-                "amount": amount,
-                "description": description
-                }
+        #Create new transaction dict
+        new_tx = {
+            "date": date,
+            "category": category,
+            "amount": amount,
+            "description": description
+            }
 
             #Add to in-memory list
 
-            transactions.append(new_tx)
+        transactions.append(new_tx)
 
-            #Rewrite CSV
+        #Rewrite CSV
 
-            fieldnames = ["date", "category", "amount", "description"]
-            try:
-                with  open(filename, 'w', newline='') as file:
-                    writer = csv.DictWriter(file, fieldnames=fieldnames)
-                    writer.writeheader()
-                    writer.writerows(transactions)
-            except Exception as e:
-                messagebox.showerror("Error", f"Error updating file: {e}")
-                return
+        fieldnames = ["date", "category", "amount", "description"]
+        try:
+            with  open(filename, 'w', newline='') as file:
+                writer = csv.DictWriter(file, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(transactions)
+        except Exception as e:
+            messagebox.showerror("Error", f"Error updating file: {e}")
+            return
         
-            #Refresh Listbox
+        #Refresh Listbox
 
-            listbox.delete(0, tk.END)
-            for tx in transactions:
-                line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
-                listbox.insert(tk.END, line)
+        listbox.delete(0, tk.END)
+        for tx in transactions:
+            line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
+            listbox.insert(tk.END, line)
 
-            messagebox.showinfo("Success", "Transaction added successfully!")
-            add_win.destroy()
+        messagebox.showinfo("Success", "Transaction added successfully!")
+        add_win.destroy()
         
             #Refresh Categories
 
-            refresh_category_dropdown(category_dropdown, category_var, transactions)
+        refresh_category_dropdown(category_dropdown, category_var, transactions)
 
-            filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
+        filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
 
-        tk.Button(add_win, text="Add Transaction", command=save_new).pack(pady=10)
+    tk.Button(add_win, text="Add Transaction", command=save_new).pack(pady=10)
     
 
 def edit_selected(filename, transactions, listbox, category_dropdown, category_var, search_var):
@@ -380,25 +379,26 @@ def edit_selected(filename, transactions, listbox, category_dropdown, category_v
     edit_win.geometry("350x250")
 
     #Lables and Entry fields
+    ttk.Label(edit_win, text="Edit Transaction", font=("Segoe UI", 14, "bold")).pack(pady=10)
 
-    tk.Label(edit_win, text="Date:").pack()
-    entry_date = tk.Entry(edit_win)
+    ttk.Label(edit_win, text="Date:").pack()
+    entry_date = ttk.Entry(edit_win)
     entry_date.pack()
     entry_date.insert(0, t["date"])
 
-    tk.Label(edit_win, text="Category:").pack()
-    entry_category = tk.Entry(edit_win)
-    entry_category.pack()
+    ttk.Label(edit_win, text="Category:").pack()
+    entry_category = ttk.Entry(edit_win)
+    entry_category.pack(pady=5)
     entry_category.insert(0, t["category"])
 
-    tk.Label(edit_win, text="Amount:").pack()
-    entry_amount = tk.Entry(edit_win)
-    entry_amount.pack()
+    ttk.Label(edit_win, text="Amount:").pack()
+    entry_amount = ttk.Entry(edit_win)
+    entry_amount.pack(pady=5)
     entry_amount.insert(0, t["amount"])
 
-    tk.Label(edit_win, text="Description:").pack()
-    entry_description = tk.Entry(edit_win)
-    entry_description.pack()
+    ttk.Label(edit_win, text="Description:").pack()
+    entry_description = ttk.Entry(edit_win)
+    entry_description.pack(pady=5)
     entry_description.insert(0, t["description"])
 
     #Save button inside popup
@@ -454,7 +454,7 @@ def edit_selected(filename, transactions, listbox, category_dropdown, category_v
 
         filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
 
-    tk.Button(edit_win, text="Save Changes", command=save_changes).pack(pady=10)
+    ttk.Button(edit_win, text="Save Changes", command=save_changes).pack(pady=10)
 
 def view_spending_by_category(transactions):
     #Calculate totals
@@ -475,13 +475,13 @@ def view_spending_by_category(transactions):
     win.title("Spending by Category")
     win.geometry("300x300")
 
-    tk.Label(win, text="Spending by Category", font=("Arial", 14)).pack(pady=10)
+    ttk.Label(win, text="Spending by Category", font=("Arial", 14)).pack(pady=10)
 
     #Display Totals
 
     for category, total in category_totals.items():
         line = f"{category}: ${total:.2f}"
-        tk.Label(win, text=line, font=("Arial", 12)).pack(anchor="w", padx=20)
+        ttk.Label(win, text=line, font=("Segoe UI", 11)).pack(anchor="w", padx=20, pady=2)
 
 def get_unique_categories(transactions):
     categories = set()
@@ -496,16 +496,12 @@ def refresh_category_dropdown(category_dropdown, category_var, transactions):
 
     #Clear the old menu
 
-    menu = category_dropdown["menu"]
-    menu.delete(0, "end")
+    category_dropdown["values"] = new_categories
 
-    # Rebuile the menu with updated categories
+    # Rebuild the menu with updated categories
 
-    for cat in new_categories:
-        menu.add_command(
-            label=cat,
-            command=lambda value=cat: category_var.set(value)
-        )
+    if category_var.get() not in new_categories:
+        category_var.set("All Categories")
 
 def filter_transactions(search_text, selected_category, transactions, listbox):
     listbox.delete(0, tk.END)
@@ -524,7 +520,7 @@ def filter_transactions(search_text, selected_category, transactions, listbox):
             continue
 
         listbox.insert(tk.END, line)
-        
+
 def choose_file():
     file_path = filedialog.askopenfilename(
         title="Select a CSV file",
@@ -554,32 +550,33 @@ def start_gui(filename, transactions):
     root.title("Budget Analyzer")
     root.geometry("600x500")
 
-    # --- Title ---
-    label = tk.Label(root, text="Budget Analyzer GUI", font=("Arial", 16))
-    label.pack(pady=20)
+    # Modern Font + Background
+    root.option_add("*Font", ("Segoe UI", 10))
+    root.configure(bg="#f5f5f5")
 
-    # --- Filters (Category + Search) ---
-    category_var = tk.StringVar()
-    category_var.set("All Categories")
+    # Header
+    ttk.Label(root, text="Budget Analyzer", font=("Arial", 18, "bold")).pack(pady=15)
 
+    # --- Filters ---
+    category_var = tk.StringVar(value="All Categories")
     categories = ["All Categories"] + get_unique_categories(transactions)
 
-    category_dropdown = tk.OptionMenu(root, category_var, *categories)
-    category_dropdown.pack(pady=5, padx=10)
+    category_dropdown = ttk.Combobox(root, textvariable=category_var, values=categories, state="readonly")
+    category_dropdown.pack(pady=5, padx=10, fill="x")
 
     search_var = tk.StringVar()
-    search_entry = tk.Entry(root, textvariable=search_var, font=("Arial", 12))
+    search_entry = ttk.Entry(root, textvariable=search_var)
     search_entry.pack(pady=5, padx=10, fill="x")
     search_entry.insert(0, "Search...")
 
-    # --- Frame for Listbox + Scrollbar ---
-    frame = tk.Frame(root)
+    # --- Listbox Frame ---
+    frame = tk.Frame(root, bg="#f5f5f5")
     frame.pack(fill="both", expand=True, padx=10, pady=10)
 
     scrollbar = tk.Scrollbar(frame)
     scrollbar.pack(side="right", fill="y")
 
-    listbox = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("Arial", 12))
+    listbox = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("Segoe UI", 11))
     listbox.pack(fill="both", expand=True)
 
     scrollbar.config(command=listbox.yview)
@@ -589,7 +586,7 @@ def start_gui(filename, transactions):
         line = f"{t['date']} | {t['category']} | ${t['amount']} | {t['description']}"
         listbox.insert(tk.END, line)
 
-    # --- Traces (AFTER widgets exist) ---
+    # --- Traces ---
     search_var.trace_add("write", lambda *args:
         filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
 
@@ -597,28 +594,23 @@ def start_gui(filename, transactions):
         filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
 
     # --- Buttons ---
-    frame_buttons = tk.Frame(root)
+    frame_buttons = tk.Frame(root, bg="#f5f5f5")
     frame_buttons.pack(pady=10)
 
-    btn_total = tk.Button(frame_buttons, text="View Total Spending",
-                          command=lambda: show_total(transactions))
-    btn_total.grid(row=0, column=0, padx=5)
+    ttk.Button(frame_buttons, text="View Total Spending",
+               command=lambda: show_total(transactions)).grid(row=0, column=0, padx=5)
 
-    btn_delete = tk.Button(frame_buttons, text="Delete Selected Transaction",
-                           command=lambda: delete_selected(filename, transactions, listbox, category_dropdown, category_var, search_var))
-    btn_delete.grid(row=0, column=1, padx=5)
+    ttk.Button(frame_buttons, text="Delete Selected Transaction",
+               command=lambda: delete_selected(filename, transactions, listbox, category_dropdown, category_var, search_var)).grid(row=0, column=1, padx=5)
 
-    btn_edit = tk.Button(frame_buttons, text="Edit Selected Transaction",
-                         command=lambda: edit_selected(filename, transactions, listbox, category_dropdown, category_var, search_var))
-    btn_edit.grid(row=0, column=2, padx=5)
+    ttk.Button(frame_buttons, text="Edit Selected Transaction",
+               command=lambda: edit_selected(filename, transactions, listbox, category_dropdown, category_var, search_var)).grid(row=0, column=2, padx=5)
 
-    btn_add = tk.Button(frame_buttons, text="Add New Transaction",
-                        command=lambda: add_transaction_gui(filename, transactions, listbox, category_dropdown, category_var, search_var))
-    btn_add.grid(row=1, column=0, padx=5)
+    ttk.Button(frame_buttons, text="Add New Transaction",
+               command=lambda: add_transaction_gui(filename, transactions, listbox, category_dropdown, category_var, search_var)).grid(row=1, column=0, padx=5)
 
-    btn_category = tk.Button(frame_buttons, text="View Spending by Category",
-                             command=lambda: view_spending_by_category(transactions))
-    btn_category.grid(row=1, column=1, padx=5)
+    ttk.Button(frame_buttons, text="View Spending by Category",
+               command=lambda: view_spending_by_category(transactions)).grid(row=1, column=1, padx=5)
 
     root.mainloop()
 
