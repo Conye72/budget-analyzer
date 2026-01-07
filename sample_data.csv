@@ -1,4 +1,5 @@
-date,description,amount,category
-2025-01-01,Chick-fil-A,12.50,Food
-2025-01-02,Amazon,29.99,Shopping
-2025-01-03,Gas Station,40.00,Transportation
+date,category,amount,description
+2025-01-01,Food,12.50,Chick-fil-A
+2025-01-02,Shopping,29.99,Amazon
+2025-01-03,Transportation,40.00,Gas Station
+2026-01-07,Food,60.00,Groceries
