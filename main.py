@@ -363,6 +363,28 @@ def add_transaction_gui(filename, transactions, tree, category_dropdown, categor
 
     tk.Button(add_win, text="Add Transaction", command=save_new).pack(pady=10)
     
+def export_tree_to_csv(tree):
+    file_path = filedialog.asksaveasfilename(
+        defaultextension=".csv",
+        filetypes=[("CSV Files", "*.csv")],
+        title="Save Exported Transactions"
+    )
+    if not file_path:
+        return
+    columns = [col for col in tree["columns"]]
+
+    try: 
+        with open(file_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(columns)
+
+            for item_id in tree.get_children():
+                values = tree.item(item_id, "values")
+                writer.writerow(values)
+
+        messagebox.showinfo("Success", f"Transactions exported to:\n{file_path}")
+    except Exception as e:
+        messagebox.showerror("Error", f"Failed to export CSV:\n{e}")
 
 def edit_selected(filename, transactions, tree, category_dropdown, category_var, search_var):
     selection = tree.selection()
@@ -624,6 +646,13 @@ def start_gui(filename, transactions):
     ttk.Button(frame_buttons, text="View Spending by Category",
                command=lambda: view_spending_by_category(transactions)).grid(row=1, column=1, padx=5)
 
+    ttk.Button(frame_buttons, text="Export to CSV",
+               command=lambda: export_tree_to_csv(tree)).grid(row=1, column=2, padx=5)
+    
+
+    root.lift()
+    root.attributes("-topmost", True)
+    root.after_idle(root.attributes, "-topmost", False)
     root.mainloop()
 
 
