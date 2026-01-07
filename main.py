@@ -243,15 +243,16 @@ def show_total(transactions):
     total = calculate_total(transactions)
     messagebox.showinfo("Total Spending", f"Total Spending: ${total:.2f}")
 
-def delete_selected(filename, transactions, listbox, category_dropdown, category_var, search_var):
+def delete_selected(filename, transactions, tree, category_dropdown, category_var, search_var):
     #Get selected index
 
-    selection = listbox.curselection()
+    selection = tree.selection()
     if not selection:
         messagebox.showwarning("No Selection", "Please select a transaction to delete.")
         return
 
-    index = selection[0]
+    item_id = selection[0]
+    index = tree.index(item_id)
 
     #Confirm Deletion
 
@@ -274,18 +275,18 @@ def delete_selected(filename, transactions, listbox, category_dropdown, category
     except Exception as e:
         messagebox.showerror("Error", f"Error updating file: {e}")
         return
-    #Remove from listbox
+    #Remove from tree
 
-    listbox.delete(index)
+    tree.delete(tree.get_children()[index])
     messagebox.showinfo("Deleted", f"Deleted: {removed['category']} - ${removed['amount']}")
 
     #Refresh Categories
 
     refresh_category_dropdown(category_dropdown, category_var, transactions)
 
-    filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
+    filter_transactions(search_var.get(), category_var.get(), transactions, tree)
 
-def add_transaction_gui(filename, transactions, listbox, category_dropdown, category_var, search_var):
+def add_transaction_gui(filename, transactions, tree, category_dropdown, category_var, search_var):
     add_win = tk.Toplevel()
     add_win.title("Add Transaction")
     add_win.geometry("350x300")
@@ -344,12 +345,12 @@ def add_transaction_gui(filename, transactions, listbox, category_dropdown, cate
             messagebox.showerror("Error", f"Error updating file: {e}")
             return
         
-        #Refresh Listbox
+        #Refresh Tree
 
-        listbox.delete(0, tk.END)
+        tree.delete(*tree.get_children())
         for tx in transactions:
             line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
-            listbox.insert(tk.END, line)
+            tree.insert("", "end", values=(tx["date"], tx["category"], f"${tx['amount']}", tx["description"]))
 
         messagebox.showinfo("Success", "Transaction added successfully!")
         add_win.destroy()
@@ -358,20 +359,20 @@ def add_transaction_gui(filename, transactions, listbox, category_dropdown, cate
 
         refresh_category_dropdown(category_dropdown, category_var, transactions)
 
-        filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
+        filter_transactions(search_var.get(), category_var.get(), transactions, tree)
 
     tk.Button(add_win, text="Add Transaction", command=save_new).pack(pady=10)
     
 
-def edit_selected(filename, transactions, listbox, category_dropdown, category_var, search_var):
-    selection = listbox.curselection()
+def edit_selected(filename, transactions, tree, category_dropdown, category_var, search_var):
+    selection = tree.selection()
     if not selection:
         messagebox.showwarning("No Selection", "Please select a transaction to edit.")
         return
     
-    index = selection[0]
+    item_id = selection[0]
+    index = tree.index(item_id)
     t = transactions[index]
-
     # Create popup window
 
     edit_win = tk.Toplevel()
@@ -438,12 +439,12 @@ def edit_selected(filename, transactions, listbox, category_dropdown, category_v
             messagebox.showerror("Error", f"Error updating file: {e}")
             return
 
-        #Refresh Listbox
+        #Refresh tree
 
-        listbox.delete(0, tk.END)
+        tree.delete(*tree.get_children())
         for tx in transactions:
             line = f"{tx['date']} | {tx['category']} | ${tx['amount']} | {tx['description']}"
-            listbox.insert(tk.END, line)
+            tree.insert("", "end", values=(tx["date"], tx["category"], f"${tx['amount']}", tx["description"]))
 
         messagebox.showinfo("Success", "Transaction updated successfully!")
         edit_win.destroy()
@@ -452,7 +453,7 @@ def edit_selected(filename, transactions, listbox, category_dropdown, category_v
 
         refresh_category_dropdown(category_dropdown, category_var, transactions)
 
-        filter_transactions(search_var.get(), category_var.get(), transactions, listbox)
+        filter_transactions(search_var.get(), category_var.get(), transactions, tree)
 
     ttk.Button(edit_win, text="Save Changes", command=save_changes).pack(pady=10)
 
@@ -503,8 +504,8 @@ def refresh_category_dropdown(category_dropdown, category_var, transactions):
     if category_var.get() not in new_categories:
         category_var.set("All Categories")
 
-def filter_transactions(search_text, selected_category, transactions, listbox):
-    listbox.delete(0, tk.END)
+def filter_transactions(search_text, selected_category, transactions, tree):
+    tree.delete(*tree.get_children())
     search_text = search_text.lower().strip()
 
     for tx in transactions:
@@ -519,7 +520,7 @@ def filter_transactions(search_text, selected_category, transactions, listbox):
         if search_text and search_text != "search..." and search_text not in line_lower:
             continue
 
-        listbox.insert(tk.END, line)
+        tree.insert("", "end", values=(tx["date"], tx["category"], f"${tx['amount']}", tx["description"]))
 
 def choose_file():
     file_path = filedialog.askopenfilename(
@@ -569,29 +570,40 @@ def start_gui(filename, transactions):
     search_entry.pack(pady=5, padx=10, fill="x")
     search_entry.insert(0, "Search...")
 
-    # --- Listbox Frame ---
+    # --- Treeview Frame ---
     frame = tk.Frame(root, bg="#f5f5f5")
     frame.pack(fill="both", expand=True, padx=10, pady=10)
 
     scrollbar = tk.Scrollbar(frame)
     scrollbar.pack(side="right", fill="y")
 
-    listbox = tk.Listbox(frame, yscrollcommand=scrollbar.set, font=("Segoe UI", 11))
-    listbox.pack(fill="both", expand=True)
+    tree = ttk.Treeview(frame, columns=("date", "category", "amount", "description"), show="headings")
+    tree.heading("date", text="Date")
+    tree.heading("category", text="Category")
+    tree.heading("amount", text="Amount")
+    tree.heading("description", text="Description")
 
-    scrollbar.config(command=listbox.yview)
+    tree.column("date", width=100)
+    tree.column("category", width=100)
+    tree.column("amount", width=80)
+    tree.column("description", width=200)
 
-    # Populate listbox
+    tree.pack(fill="both", expand=True)
+    scrollbar.config(command=tree.yview)
+    tree.configure(yscrollcommand=scrollbar.set)
+
+    scrollbar.config(command=tree.yview)
+
+    # Populate tree
     for t in transactions:
-        line = f"{t['date']} | {t['category']} | ${t['amount']} | {t['description']}"
-        listbox.insert(tk.END, line)
+        tree.insert("", tk.END, values=(t['date'], t['category'], f"${t['amount']}", t['description']))
 
     # --- Traces ---
     search_var.trace_add("write", lambda *args:
-        filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
+        filter_transactions(search_var.get(), category_var.get(), transactions, tree))
 
     category_var.trace_add("write", lambda *args:
-        filter_transactions(search_var.get(), category_var.get(), transactions, listbox))
+        filter_transactions(search_var.get(), category_var.get(), transactions, tree))
 
     # --- Buttons ---
     frame_buttons = tk.Frame(root, bg="#f5f5f5")
@@ -601,13 +613,13 @@ def start_gui(filename, transactions):
                command=lambda: show_total(transactions)).grid(row=0, column=0, padx=5)
 
     ttk.Button(frame_buttons, text="Delete Selected Transaction",
-               command=lambda: delete_selected(filename, transactions, listbox, category_dropdown, category_var, search_var)).grid(row=0, column=1, padx=5)
+               command=lambda: delete_selected(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=0, column=1, padx=5)
 
     ttk.Button(frame_buttons, text="Edit Selected Transaction",
-               command=lambda: edit_selected(filename, transactions, listbox, category_dropdown, category_var, search_var)).grid(row=0, column=2, padx=5)
+               command=lambda: edit_selected(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=0, column=2, padx=5)
 
     ttk.Button(frame_buttons, text="Add New Transaction",
-               command=lambda: add_transaction_gui(filename, transactions, listbox, category_dropdown, category_var, search_var)).grid(row=1, column=0, padx=5)
+               command=lambda: add_transaction_gui(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=1, column=0, padx=5)
 
     ttk.Button(frame_buttons, text="View Spending by Category",
                command=lambda: view_spending_by_category(transactions)).grid(row=1, column=1, padx=5)
