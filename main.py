@@ -2,6 +2,7 @@ import csv
 import os
 import sys
 import tkinter as tk
+import matplotlib.pyplot as plt
 from tkinter import messagebox
 from tkinter import filedialog
 from tkinter import ttk
@@ -568,6 +569,23 @@ def create_new_file():
         writer.writeheader()
     return file_path
 
+def visualize_spending_by_category(transactions):
+    category_totals = {}
+
+    for tx in transactions:
+        category = tx["category"]
+        amount = float(tx["amount"].replace("$", "").strip())
+        category_totals[category] = category_totals.get(category, 0) + amount
+
+    labels = list(category_totals.keys())
+    values = list(category_totals.values())
+
+    plt.figure(figsize= (6,6))
+    plt.pie(values, labels=labels, autopct="%1.1f%%", startangle=140)
+    plt.title("Spending by Category")
+    plt.tight_layout()
+    plt.show()
+
 def start_gui(filename, transactions):
     root = tk.Tk()
     root.title("Budget Analyzer")
@@ -614,8 +632,6 @@ def start_gui(filename, transactions):
     scrollbar.config(command=tree.yview)
     tree.configure(yscrollcommand=scrollbar.set)
 
-    scrollbar.config(command=tree.yview)
-
     # Populate tree
     for t in transactions:
         tree.insert("", tk.END, values=(t['date'], t['category'], f"${t['amount']}", t['description']))
@@ -627,32 +643,52 @@ def start_gui(filename, transactions):
     category_var.trace_add("write", lambda *args:
         filter_transactions(search_var.get(), category_var.get(), transactions, tree))
 
-    # --- Buttons ---
-    frame_buttons = tk.Frame(root, bg="#f5f5f5")
-    frame_buttons.pack(pady=10)
+    # ============================================================
+    #                     BUTTON SECTIONS
+    # ============================================================
 
-    ttk.Button(frame_buttons, text="View Total Spending",
-               command=lambda: show_total(transactions)).grid(row=0, column=0, padx=5)
+    # --- ACTIONS FRAME ---
+    frame_actions = ttk.LabelFrame(root, text="Actions")
+    frame_actions.pack(pady=5, padx=10, fill="x")
 
-    ttk.Button(frame_buttons, text="Delete Selected Transaction",
-               command=lambda: delete_selected(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=0, column=1, padx=5)
+    ttk.Button(frame_actions, text="Add Transaction",
+               command=lambda: add_transaction_gui(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=0, column=0, padx=5, pady=5)
 
-    ttk.Button(frame_buttons, text="Edit Selected Transaction",
-               command=lambda: edit_selected(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=0, column=2, padx=5)
+    ttk.Button(frame_actions, text="Edit Transaction",
+               command=lambda: edit_selected(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=0, column=1, padx=5, pady=5)
 
-    ttk.Button(frame_buttons, text="Add New Transaction",
-               command=lambda: add_transaction_gui(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=1, column=0, padx=5)
+    ttk.Button(frame_actions, text="Delete Transaction",
+               command=lambda: delete_selected(filename, transactions, tree, category_dropdown, category_var, search_var)).grid(row=0, column=2, padx=5, pady=5)
 
-    ttk.Button(frame_buttons, text="View Spending by Category",
-               command=lambda: view_spending_by_category(transactions)).grid(row=1, column=1, padx=5)
 
-    ttk.Button(frame_buttons, text="Export to CSV",
-               command=lambda: export_tree_to_csv(tree)).grid(row=1, column=2, padx=5)
-    
+    # --- INSIGHTS FRAME ---
+    frame_insights = ttk.LabelFrame(root, text="Insights")
+    frame_insights.pack(pady=5, padx=10, fill="x")
 
+    ttk.Button(frame_insights, text="View Total Spending",
+               command=lambda: show_total(transactions)).grid(row=0, column=0, padx=5, pady=5)
+
+    ttk.Button(frame_insights, text="Spending by Category",
+               command=lambda: view_spending_by_category(transactions)).grid(row=0, column=1, padx=5, pady=5)
+
+    ttk.Button(frame_insights, text="View Pie Chart",
+               command=lambda: visualize_spending_by_category(transactions)).grid(row=0, column=2, padx=5, pady=5)
+
+
+    # --- FILE FRAME ---
+    frame_file = ttk.LabelFrame(root, text="File")
+    frame_file.pack(pady=5, padx=10, fill="x")
+
+    ttk.Button(frame_file, text="Export to CSV",
+               command=lambda: export_tree_to_csv(tree)).grid(row=0, column=0, padx=5, pady=5)
+
+    # ============================================================
+
+    # Bring window to front
     root.lift()
     root.attributes("-topmost", True)
     root.after_idle(root.attributes, "-topmost", False)
+
     root.mainloop()
 
 
